@@ -101,15 +101,16 @@ def id_subthreshold(p, Vgs, Vds, T_vt=VT):
 def id_total(p, Vgs, Vds, model="vsat"):
     """Smoothly combined subthreshold + above-threshold current.
 
-    The two asymptotes are joined by simple addition with the strong-inversion
-    branch dominating above Vth; adequate for characteristic-level modeling.
+    The two asymptotes are joined by simple addition. The weak-inversion
+    exponential is clamped at its Vgs = Vth value, so it carries the current
+    below threshold, stays continuous through Vth, and becomes a negligible
+    constant once the strong-inversion branch takes over.
     """
     strong = id_velocity_sat(p, Vgs, Vds) if model == "vsat" \
         else id_square_law(p, Vgs, Vds)
-    weak = id_subthreshold(p, Vgs, np.asarray(Vds, dtype=float))
-    # Cap the exponential so weak inversion does not exceed strong inversion
-    weak = np.minimum(weak, np.maximum(strong, 0) + weak * (strong <= 0))
-    return strong + np.where(strong > 0, 0.0, weak)
+    Vgs_c = np.minimum(np.asarray(Vgs, dtype=float), p.Vth)
+    weak = id_subthreshold(p, Vgs_c, np.asarray(Vds, dtype=float))
+    return strong + weak
 
 
 def subthreshold_swing(p, T_vt=VT):
@@ -134,7 +135,7 @@ def extract_vth_linear_extrapolation(Vgs, Id, Vds):
 def extract_vth_constant_current(Vgs, Id, W, L, Iref_per_square=1e-7):
     """Threshold at the gate voltage where Id = Iref (W/L), industry practice.
 
-    Interpolates log10(Id) versus Vgs for robustness across decades.
+    Interpolates log10(Id) versus Vgs so the fit behaves well across decades.
     """
     Vgs = np.asarray(Vgs, dtype=float)
     Id = np.asarray(Id, dtype=float)

@@ -101,4 +101,4 @@ $$\tau = C\left(\frac{I_{sub}}{W}\right)^{-m}, \qquad m \approx 3$$
 Since $I_{sub}$ rises exponentially with Vds, plotting log lifetime against
 1/Vds gives a straight line, and that's the extrapolation used to project
 stress measurements down to use conditions. The notebook reproduces the plot
-and lands at about 12 years for a 1.0 V use bias with the chosen calibration.
+and arrives at about 12 years for a 1.0 V use bias with the chosen calibration.
